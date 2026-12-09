@@ -241,20 +241,20 @@ class ManagerTest extends TestCase
         $request = m::mock(Request::class);
         $request->shouldReceive('rawcontent')
                 ->once()
-                ->andReturn([]);
+                ->andReturn('');
 
         $response = m::mock(Response::class);
         $response->shouldReceive('header')
                  ->twice()
-                 ->andReturnSelf();
+                 ->andReturn(true);
         $response->shouldReceive('status')
                  ->once()
-                 ->andReturnSelf();
+                 ->andReturn(true);
         $response->shouldReceive('write')
-                 ->andReturnSelf();
+                 ->andReturn(true);
         $response->shouldReceive('end')
                  ->once()
-                 ->andReturnSelf();
+                 ->andReturn(true);
 
         $manager = $this->getWebsocketManager();
         $manager->setApplication($container);
@@ -303,20 +303,20 @@ class ManagerTest extends TestCase
         $request = m::mock(Request::class);
         $request->shouldReceive('rawcontent')
                 ->once()
-                ->andReturn([]);
+                ->andReturn('');
 
         $response = m::mock(Response::class);
         $response->shouldReceive('header')
                  ->twice()
-                 ->andReturnSelf();
+                 ->andReturn(true);
         $response->shouldReceive('status')
                  ->once()
-                 ->andReturnSelf();
+                 ->andReturn(true);
         $response->shouldReceive('write')
-                 ->andReturnSelf();
+                 ->andReturn(true);
         $response->shouldReceive('end')
                  ->once()
-                 ->andReturnSelf();
+                 ->andReturn(true);
 
         $manager = $this->getManager($container);
         $manager->setApplication($container);
@@ -389,7 +389,7 @@ class ManagerTest extends TestCase
         $request = m::mock(Request::class);
         $request->shouldReceive('rawcontent')
                 ->once()
-                ->andReturn([]);
+                ->andReturn('');
         $request->fd = 1;
 
         $container = $this->getContainer();
@@ -449,14 +449,14 @@ class ManagerTest extends TestCase
         $request = m::mock(Request::class);
         $request->shouldReceive('rawcontent')
                 ->once()
-                ->andReturn([]);
+                ->andReturn('');
         $request->fd = 1;
         $request->header['sec-websocket-key'] = 'Bet8DkPFq9ZxvIBvPcNy1A==';
 
         $response = m::mock(Response::class);
-        $response->shouldReceive('header')->withAnyArgs()->times(4)->andReturnSelf();
-        $response->shouldReceive('status')->with(101)->once()->andReturnSelf();
-        $response->shouldReceive('end')->withAnyArgs()->once()->andReturnSelf();
+        $response->shouldReceive('header')->withAnyArgs()->times(4)->andReturn(true);
+        $response->shouldReceive('status')->with(101)->once()->andReturn(true);
+        $response->shouldReceive('end')->withAnyArgs()->once()->andReturn(true);
 
         $container = $this->getContainer($this->getServer(), $this->getConfig(true));
         $container->singleton(Websocket::class, function () {
