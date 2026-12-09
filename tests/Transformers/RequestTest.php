@@ -12,14 +12,14 @@ class RequestTest extends TestCase
 {
     public function testMake()
     {
-        $request = Request::make(new SwooleRequestStub);
+        $request = Request::make($this->swooleRequest());
 
         $this->assertInstanceOf(Request::class, $request);
     }
 
     public function testToIlluminate()
     {
-        $illuminateRequest = Request::make(new SwooleRequestStub)->toIlluminate();
+        $illuminateRequest = Request::make($this->swooleRequest())->toIlluminate();
 
         $this->assertInstanceOf(IlluminateRequest::class, $illuminateRequest);
     }
@@ -59,7 +59,7 @@ class RequestTest extends TestCase
                  ->with('/foo.css')
                  ->once();
 
-        Request::handleStatic(new SwooleRequestStub, $response, '/');
+        Request::handleStatic($this->swooleRequest(), $response, '/');
 
         $this->assertTrue($realPath);
         $this->assertTrue($isFile);
@@ -68,7 +68,7 @@ class RequestTest extends TestCase
 
     public function testHandleStaticWithBlackList()
     {
-        $request = new SwooleRequestStub;
+        $request = $this->swooleRequest();
         $request->server['request_uri'] = 'foo.php';
 
         $result = Request::handleStatic($request, null, '/');
@@ -84,41 +84,38 @@ class RequestTest extends TestCase
             return false;
         });
 
-        $result = Request::handleStatic(new SwooleRequestStub, null, '/');
+        $result = Request::handleStatic($this->swooleRequest(), null, '/');
         $this->assertFalse($result);
         $this->assertTrue($realPath);
+    }
+
+    /**
+     * Swoole 5 declares rawContent(): string|false, which a PHP 7.4 compatible
+     * subclass cannot override, so let Mockery generate the signature instead.
+     */
+    protected function swooleRequest(): SwooleRequest
+    {
+        $request = m::mock(SwooleRequest::class)->makePartial();
+        $request->get = [];
+        $request->post = [];
+        $request->header = ['foo' => 'bar'];
+        $request->server = [
+            'HTTP_CONTENT_LENGTH' => 0,
+            'CONTENT_LENGTH' => 0,
+            'HTTP_CONTENT_TYPE' => null,
+            'CONTENT_TYPE' => null,
+            'request_uri' => 'foo.bar',
+        ];
+        $request->cookie = [];
+        $request->files = [];
+        $request->fd = 1;
+        $request->shouldReceive('rawContent')->andReturn('foo=bar');
+
+        return $request;
     }
 
     protected function mockMethod($name, \Closure $function, $namespace = null)
     {
         parent::mockMethod($name, $function, 'SwooleTW\Http\Transformers');
-    }
-}
-
-class SwooleRequestStub extends SwooleRequest
-{
-    public $get = [];
-
-    public $post = [];
-
-    public $header = ['foo' => 'bar'];
-
-    public $server = [
-        'HTTP_CONTENT_LENGTH' => 0,
-        'CONTENT_LENGTH' => 0,
-        'HTTP_CONTENT_TYPE' => null,
-        'CONTENT_TYPE' => null,
-        'request_uri' => 'foo.bar',
-    ];
-
-    public $cookie = [];
-
-    public $files = [];
-
-    public $fd = 1;
-
-    function rawContent()
-    {
-        return 'foo=bar';
     }
 }
